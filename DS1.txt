@@ -1,0 +1,35 @@
+enable
+configure terminal
+hostname DS1
+vlan 10
+ name CSE
+vlan 20
+ name ECE
+vlan 30
+ name ADMIN
+vlan 40
+ name LIBRARY
+vlan 50
+ name SERVERS
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE
+interface gi0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,99
+interface range fa0/1 - 5
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,99
+interface fa0/10
+ switchport mode access
+ switchport access vlan 99
+interface vlan 99
+ ip address 192.168.99.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.99.1
+end
+write memory

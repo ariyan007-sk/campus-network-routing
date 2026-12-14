@@ -1,0 +1,24 @@
+enable
+configure terminal
+hostname SW-CSE
+vlan 10
+ name CSE
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE
+interface range fa0/1 - 20
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+interface gi0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,99
+interface vlan 99
+ ip address 192.168.99.11 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.99.1
+end
+write memory

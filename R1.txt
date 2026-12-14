@@ -1,0 +1,93 @@
+enable
+configure terminal
+hostname R1
+interface gi0/0
+ no ip address
+ no shutdown
+interface gi0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+interface gi0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ ip nat inside
+interface gi0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip nat inside
+interface gi0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.40.1 255.255.255.0
+ ip nat inside
+interface gi0/0.50
+ encapsulation dot1Q 50
+ ip address 192.168.50.1 255.255.255.0
+ ip nat inside
+interface gi0/0.99
+ encapsulation dot1Q 99
+ ip address 192.168.99.1 255.255.255.0
+ ip nat inside
+interface gi0/1
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+exit
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp pool CSE
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.50.30
+exit
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+ip dhcp pool ECE
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.50.30
+exit
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+ip dhcp pool ADMIN
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.50.30
+exit
+ip dhcp excluded-address 192.168.40.1 192.168.40.10
+ip dhcp pool LIBRARY
+ network 192.168.40.0 255.255.255.0
+ default-router 192.168.40.1
+ dns-server 192.168.50.30
+exit
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface gi0/1 overload
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+ip access-list extended LIBRARY-IN
+ 5 permit icmp 192.168.40.0 0.0.0.255 192.168.30.0 0.0.0.255 echo-reply
+ 6 permit tcp 192.168.40.0 0.0.0.255 192.168.30.0 0.0.0.255 established
+ 7 permit icmp 192.168.40.0 0.0.0.255 192.168.99.0 0.0.0.255 echo-reply
+ 8 permit tcp 192.168.40.0 0.0.0.255 192.168.99.0 0.0.0.255 established
+ 10 deny ip 192.168.40.0 0.0.0.255 192.168.30.0 0.0.0.255
+ 20 deny ip 192.168.40.0 0.0.0.255 192.168.99.0 0.0.0.255
+ 30 permit udp 192.168.40.0 0.0.0.255 host 192.168.50.30 eq 53
+ 40 permit tcp 192.168.40.0 0.0.0.255 host 192.168.50.10 eq 80
+ 50 permit tcp 192.168.40.0 0.0.0.255 host 192.168.50.10 eq 443
+ 60 deny ip 192.168.40.0 0.0.0.255 192.168.50.0 0.0.0.255
+ 70 permit ip any any
+exit
+ip access-list extended BLOCK-MGMT
+ 5 permit icmp any 192.168.99.0 0.0.0.255 echo-reply
+ 6 permit tcp any 192.168.99.0 0.0.0.255 established
+ 10 deny ip any 192.168.99.0 0.0.0.255
+ 20 permit ip any any
+exit
+interface gi0/0.40
+ ip access-group LIBRARY-IN in
+interface gi0/0.10
+ ip access-group BLOCK-MGMT in
+interface gi0/0.20
+ ip access-group BLOCK-MGMT in
+interface gi0/0.30
+ ip access-group BLOCK-MGMT in
+interface gi0/0.50
+ ip access-group BLOCK-MGMT in
+end
+write memory
